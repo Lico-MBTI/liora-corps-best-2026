@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026年 リオラ軍団ベスト動画総選挙</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --card: #1e2227;
+      --text: #f1f3f5;
+      --sub: #adb5bd;
+      --accent: #ff4757;
+      --border: #2f3542;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 0 110px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      background: #181b20;
+      padding: 20px 16px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.35rem; }
+    .counter-badge {
+      display: inline-block;
+      background: rgba(255, 71, 87, 0.15);
+      border: 1px solid var(--accent);
+      color: #ff8787;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    .controls {
+      max-width: 960px;
+      margin: 16px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .controls input, .controls select, .controls button {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .controls input { flex: 1 1 220px; }
+    .voted-banner {
+      max-width: 960px;
+      margin: 16px auto;
+      padding: 16px;
+      background: #1b2a24;
+      border: 1px solid #2ed573;
+      border-radius: 10px;
+      display: none;
+    }
+    .voted-banner button {
+      margin-top: 10px;
+      padding: 8px 14px;
+      background: #2ed573;
+      color: #111;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .grid {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card.selected { border-color: var(--accent); }
+    .media-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    .media-box img, .media-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: cover;
+      display: block;
+    }
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .play-overlay span {
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: bold;
+      line-height: 1.4;
+      margin: 0 0 8px;
+      flex: 1;
+    }
+    .card-meta {
+      font-size: 0.8rem;
+      color: var(--sub);
+      margin-bottom: 10px;
+    }
+    .select-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #2f3542;
+      color: var(--text);
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .card.selected .select-btn {
+      background: var(--accent);
+      color: #fff;
+    }
+    .vote-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #181b20;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: none;
+      z-index: 100;
+    }
+    .vote-bar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .selected-label {
+      flex: 1 1 100%;
+      font-size: 0.85rem;
+      color: #ff8787;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vote-bar input {
+      flex: 1 1 200px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+    .submit-btn {
+      padding: 10px 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>2026年 リオラ軍団ベスト動画総選挙</h1>
+  <div class="counter-badge">現在の総投票数：<span id="totalVotes">読み込み中...</span></div>
+  <p style="max-width: 640px; margin: 12px auto 0; font-size: 0.9rem; line-height: 1.6; color: #adb5bd;">
+    2026年公開のリオラ軍団動画から推しの1本に投票するファン企画です（仮締め切り：12月20日・年内発表予定）。<br>
+    おひとり1票（やり直しOK）／個別票数・順位は発表まで非公開です。
+  </p>
+</header>
+
+<div class="voted-banner" id="votedBanner">
+  <div><strong>投票ありがとうございます！</strong></div>
+  <div id="votedSummary" style="margin-top:6px; font-size:0.9rem;"></div>
+  <button type="button" id="revoteBtn">投票をやり直す</button>
+</div>
+
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="タイトルで検索...">
+  <select id="sortSelect">
+    <option value="views">再生回数が多い順</option>
+    <option value="newest">投稿日が新しい順</option>
+    <option value="oldest">投稿日が古い順</option>
+  </select>
+  <button type="button" id="randomBtn">迷ったら1本ランダム再生</button>
+</div>
+
+<div class="grid" id="videoGrid"></div>
+
+<div class="vote-bar" id="voteBar">
+  <div class="vote-bar-inner">
+    <div class="selected-label" id="selectedLabel">選択中：なし</div>
+    <input type="text" id="commentInput" placeholder="推し理由・好きなシーン（任意）" maxlength="200">
+    <button type="button" class="submit-btn" id="submitBtn">この動画に投票する</button>
+  </div>
+</div>
+
+<script>
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbx5xjGFgP8HVcCKQ2qmTkHsnb82ZbrRicln41Q6KbBarME0Jlul4sAgV6qJahPx1Xtq/exec';
+
+  let allVideos = [];
+  let selectedVideoId = null;
+  let isEditing = false;
+
+  let voterId = localStorage.getItem('riora_voter_id_2026');
+  if (!voterId) {
+    voterId = 'v_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+    localStorage.setItem('riora_voter_id_2026', voterId);
+  }
+
+  async function init() {
+    fetchTotalVotes();
+    const res = await fetch('./videos2026.json');
+    allVideos = await res.json();
+    checkVotedState();
+    renderVideos();
+  }
+
+  async function fetchTotalVotes() {
+    try {
+      const res = await fetch(GAS_URL);
+      const data = await res.json();
+      document.getElementById('totalVotes').textContent = data.totalVotes + ' 票';
+    } catch (e) {
+      document.getElementById('totalVotes').textContent = '集計中';
+    }
+  }
+
+  function checkVotedState() {
+    const saved = JSON.parse(localStorage.getItem('riora_voted_2026') || 'null');
+    const banner = document.getElementById('votedBanner');
+    if (saved && !isEditing) {
+      const v = allVideos.find(item => item.id === saved.videoId);
+      const title = v ? v.title : saved.videoId;
+      document.getElementById('votedSummary').textContent =
+        `あなたの投票：「${title}」` + (saved.comment ? `（理由：${saved.comment}）` : '');
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  function renderVideos() {
+    const keyword = document.getElementById('searchInput').value.toLowerCase();
+    const sortBy = document.getElementById('sortSelect').value;
+    const saved = JSON.parse(localStorage.getItem('riora_voted_2026') || 'null');
+    const locked = saved && !isEditing;
+
+    let list = allVideos.filter(v => v.title.toLowerCase().includes(keyword));
+    if (sortBy === 'views') list.sort((a, b) => b.views - a.views);
+    if (sortBy === 'newest') list.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    if (sortBy === 'oldest') list.sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+
+    const grid = document.getElementById('videoGrid');
+    grid.innerHTML = '';
+
+    list.forEach(video => {
+      const isSelected = video.id === selectedVideoId;
+      const card = document.createElement('div');
+      card.className = 'card' + (isSelected ? ' selected' : '');
+      card.id = 'card-' + video.id;
+
+      card.innerHTML = `
+        <div class="media-box" id="media-${video.id}">
+          <img src="https://img.youtube.com/vi/${video.id}/mqdefault.jpg" alt="" loading="lazy">
+          <div class="play-overlay" onclick="playPreview('${video.id}')">
+            <span>▶ ここで見る</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(video.title)}</div>
+          <div class="card-meta">公開日: ${video.publishedAt} / 再生数: ${video.views.toLocaleString()}回</div>
+          <button type="button" class="select-btn" ${locked ? 'disabled' : ''} onclick="selectVideo('${video.id}')">
+            ${isSelected ? '★ 選択中' : (locked ? '投票済み' : 'この動画を選ぶ')}
+          </button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  window.playPreview = function(videoId) {
+    const box = document.getElementById('media-' + videoId);
+    if (!box) return;
+    box.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+  };
+
+  window.selectVideo = function(videoId) {
+    selectedVideoId = videoId;
+    const video = allVideos.find(v => v.id === videoId);
+    document.getElementById('selectedLabel').textContent = '選択中：' + (video ? video.title : '');
+    document.getElementById('voteBar').style.display = 'block';
+    renderVideos();
+  };
+
+  document.getElementById('submitBtn').addEventListener('click', async () => {
+    if (!selectedVideoId) return;
+    const btn = document.getElementById('submitBtn');
+    const comment = document.getElementById('commentInput').value.trim();
+    btn.disabled = true;
+    btn.textContent = '送信中...';
+
+    try {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify({ voterId, videoId: selectedVideoId, comment })
+      });
+      const data = await res.json();
+      localStorage.setItem('riora_voted_2026', JSON.stringify({ videoId: selectedVideoId, comment }));
+      document.getElementById('totalVotes').textContent = data.totalVotes + ' 票';
+      isEditing = false;
+      selectedVideoId = null;
+      document.getElementById('voteBar').style.display = 'none';
+      checkVotedState();
+      renderVideos();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      alert('送信に失敗しました。もう一度お試しください。');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'この動画に投票する';
+    }
+  });
+
+  document.getElementById('revoteBtn').addEventListener('click', () => {
+    isEditing = true;
+    const saved = JSON.parse(localStorage.getItem('riora_voted_2026') || 'null');
+    if (saved) {
+      document.getElementById('commentInput').value = saved.comment || '';
+      selectVideo(saved.videoId);
+    }
+    checkVotedState();
+    renderVideos();
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    if (!allVideos.length) return;
+    const pick = allVideos[Math.floor(Math.random() * allVideos.length)];
+    const el = document.getElementById('card-' + pick.id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      playPreview(pick.id);
+    }
+  });
+
+  document.getElementById('searchInput').addEventListener('input', renderVideos);
+  document.getElementById('sortSelect').addEventListener('change', renderVideos);
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  init();
+</script>
+</body>
+</html>
