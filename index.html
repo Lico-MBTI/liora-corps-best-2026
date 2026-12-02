@@ -23,11 +23,11 @@
     }
     header {
       background: #181b20;
-      padding: 18px 16px;
+      padding: 20px 16px;
       text-align: center;
       border-bottom: 1px solid var(--border);
     }
-    h1 { margin: 0 0 8px; font-size: 1.25rem; }
+    h1 { margin: 0 0 10px; font-size: 1.25rem; }
     .counter-badge {
       display: inline-block;
       background: rgba(255, 71, 87, 0.15);
@@ -38,9 +38,16 @@
       font-weight: bold;
       font-size: 0.9rem;
     }
-    .header-desc {
-      margin: 10px auto 0;
-      font-size: 0.82rem;
+    .header-lead {
+      margin: 12px auto 0;
+      max-width: 600px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .header-meta {
+      margin: 6px auto 0;
+      font-size: 0.74rem;
       line-height: 1.5;
       color: var(--sub);
     }
@@ -160,35 +167,37 @@
       background: var(--accent);
       color: #fff;
     }
-    /* 右下フローティングボタン（再抽選＆一番上へ） */
-    .floating-actions {
+    /* 右下トップへ戻るボタン（スクロール時のみ表示） */
+    .scroll-top-btn {
       position: fixed;
       right: 16px;
       bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 90;
-      transition: bottom 0.2s;
-    }
-    body.has-vote-bar .floating-actions {
-      bottom: 125px;
-    }
-    .float-btn {
-      padding: 10px 14px;
-      border-radius: 999px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
       border: 1px solid var(--border);
       background: rgba(24, 27, 32, 0.92);
       color: var(--text);
-      font-size: 0.82rem;
-      font-weight: bold;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
       backdrop-filter: blur(4px);
+      z-index: 90;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s, visibility 0.2s, bottom 0.2s;
     }
-    .float-btn.reroll {
-      border-color: var(--accent);
-      color: #ff8787;
+    .scroll-top-btn.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    body.has-vote-bar .scroll-top-btn {
+      bottom: 125px;
     }
     .vote-bar {
       position: fixed;
@@ -242,9 +251,12 @@
 <header>
   <h1>2026年 リオラ軍団ベスト動画総選挙</h1>
   <div class="counter-badge">現在の総投票数：<span id="totalVotes">読み込み中...</span></div>
-  <p class="header-desc">
-    ファン有志の非公式企画｜仮締切：12/20（年内発表予定）<br>
-    1人1票（やり直しOK）｜個別票数は発表まで非公開
+  <p class="header-lead">
+    ファン有志による非公式企画です。<br>
+    2026年に投稿されたリオラ軍団関連動画の中から、あなたの「今年のベスト1本」に投票してください。
+  </p>
+  <p class="header-meta">
+    仮締切：12/20（年内発表予定）｜1人1票（やり直しOK）｜個別票数は発表まで非公開
   </p>
 </header>
 
@@ -276,10 +288,7 @@
 
 <div class="grid" id="videoGrid"></div>
 
-<div class="floating-actions">
-  <button type="button" class="float-btn reroll" id="floatingRerollBtn">🎲 再抽選</button>
-  <button type="button" class="float-btn" id="scrollTopBtn">↑ 上へ</button>
-</div>
+<button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="ページ上部へ戻る">▲</button>
 
 <div class="vote-bar" id="voteBar">
   <div class="vote-bar-inner">
@@ -303,7 +312,6 @@
     localStorage.setItem('riora_voter_id_2026', voterId);
   }
 
-  // タイトル表記の特徴または明示されたchannel属性からチャンネルを判別
   function detectChannel(video) {
     if (video.channel) return video.channel;
     const t = video.title;
@@ -387,7 +395,6 @@
     });
   }
 
-  // 前の動画を停止してサムネに戻してから新しい動画を再生
   window.playPreview = function(videoId) {
     if (playingVideoId && playingVideoId !== videoId) {
       const prevBox = document.getElementById('media-' + playingVideoId);
@@ -469,8 +476,17 @@
   });
 
   document.getElementById('randomBtn').addEventListener('click', pickRandomVideo);
-  document.getElementById('floatingRerollBtn').addEventListener('click', pickRandomVideo);
-  document.getElementById('scrollTopBtn').addEventListener('click', () => {
+
+  const scrollTopBtn = document.getElementById('scrollTopBtn');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+      scrollTopBtn.classList.add('visible');
+    } else {
+      scrollTopBtn.classList.remove('visible');
+    }
+  }, { passive: true });
+
+  scrollTopBtn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
