@@ -16,57 +16,64 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 0 0 110px;
+      padding: 0 0 130px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     header {
       background: #181b20;
-      padding: 20px 16px;
+      padding: 18px 16px;
       text-align: center;
       border-bottom: 1px solid var(--border);
     }
-    h1 { margin: 0 0 8px; font-size: 1.35rem; }
+    h1 { margin: 0 0 8px; font-size: 1.25rem; }
     .counter-badge {
       display: inline-block;
       background: rgba(255, 71, 87, 0.15);
       border: 1px solid var(--accent);
       color: #ff8787;
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
       font-weight: bold;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+    }
+    .header-desc {
+      margin: 10px auto 0;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--sub);
     }
     .controls {
       max-width: 960px;
-      margin: 16px auto;
+      margin: 14px auto;
       padding: 0 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
-    .controls input, .controls select, .controls button {
+    .controls select, .controls button {
       padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
-    .controls input { flex: 1 1 220px; }
+    .controls select { flex: 1 1 160px; }
+    .controls button { flex: 1 1 180px; cursor: pointer; font-weight: bold; }
     .voted-banner {
       max-width: 960px;
-      margin: 16px auto;
-      padding: 16px;
+      margin: 14px auto;
+      padding: 14px 16px;
       background: #1b2a24;
       border: 1px solid #2ed573;
       border-radius: 10px;
       display: none;
     }
     .voted-banner button {
-      margin-top: 10px;
-      padding: 8px 14px;
+      margin-top: 8px;
+      padding: 7px 14px;
       background: #2ed573;
       color: #111;
       border: none;
@@ -153,6 +160,36 @@
       background: var(--accent);
       color: #fff;
     }
+    /* 右下フローティングボタン（再抽選＆一番上へ） */
+    .floating-actions {
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 90;
+      transition: bottom 0.2s;
+    }
+    body.has-vote-bar .floating-actions {
+      bottom: 125px;
+    }
+    .float-btn {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(24, 27, 32, 0.92);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+    }
+    .float-btn.reroll {
+      border-color: var(--accent);
+      color: #ff8787;
+    }
     .vote-bar {
       position: fixed;
       bottom: 0;
@@ -205,9 +242,9 @@
 <header>
   <h1>2026年 リオラ軍団ベスト動画総選挙</h1>
   <div class="counter-badge">現在の総投票数：<span id="totalVotes">読み込み中...</span></div>
-  <p style="max-width: 640px; margin: 12px auto 0; font-size: 0.9rem; line-height: 1.6; color: #adb5bd;">
-    2026年公開のリオラ軍団動画から推しの1本に投票するファン企画です（仮締め切り：12月20日・年内発表予定）。<br>
-    おひとり1票（やり直しOK）／個別票数・順位は発表まで非公開です。
+  <p class="header-desc">
+    ファン有志の非公式企画｜仮締切：12/20（年内発表予定）<br>
+    1人1票（やり直しOK）｜個別票数は発表まで非公開
   </p>
 </header>
 
@@ -218,16 +255,31 @@
 </div>
 
 <div class="controls">
-  <input type="text" id="searchInput" placeholder="タイトルで検索...">
+  <select id="channelSelect">
+    <option value="all">チャンネル：すべて表示</option>
+    <option value="riora">リオラCH（推定）</option>
+    <option value="riora_play">リオラ（遊び場）</option>
+    <option value="kou">コウチャンネル（推定）</option>
+    <option value="clix">クリックス（推定）</option>
+    <option value="gurigen">ぐりげん（推定）</option>
+    <option value="miruton">みるとん（推定）</option>
+    <option value="kiruha">キルハ（推定）</option>
+    <option value="other">その他</option>
+  </select>
   <select id="sortSelect">
     <option value="views">再生回数が多い順</option>
     <option value="newest">投稿日が新しい順</option>
     <option value="oldest">投稿日が古い順</option>
   </select>
-  <button type="button" id="randomBtn">迷ったら1本ランダム再生</button>
+  <button type="button" id="randomBtn">🎲 迷ったら1本ランダム再生</button>
 </div>
 
 <div class="grid" id="videoGrid"></div>
+
+<div class="floating-actions">
+  <button type="button" class="float-btn reroll" id="floatingRerollBtn">🎲 再抽選</button>
+  <button type="button" class="float-btn" id="scrollTopBtn">↑ 上へ</button>
+</div>
 
 <div class="vote-bar" id="voteBar">
   <div class="vote-bar-inner">
@@ -242,6 +294,7 @@
 
   let allVideos = [];
   let selectedVideoId = null;
+  let playingVideoId = null;
   let isEditing = false;
 
   let voterId = localStorage.getItem('riora_voter_id_2026');
@@ -250,10 +303,23 @@
     localStorage.setItem('riora_voter_id_2026', voterId);
   }
 
+  // タイトル表記の特徴または明示されたchannel属性からチャンネルを判別
+  function detectChannel(video) {
+    if (video.channel) return video.channel;
+    const t = video.title;
+    if (t.includes('【スプラトゥーン３】')) return 'gurigen';
+    if (t.includes('【スプラトゥーン3/スプラ3】') || t.includes('【スプラトゥーン3/スプラ３】') || t.includes('【スプラトゥーン3/Splatoon3】') || t.includes('【スプラトゥーン3/splatoon3】')) return 'miruton';
+    if (t.includes('【スプラトゥーン3 splatoon3】')) return 'kiruha';
+    if (t.includes('【Splatoon3 スプラトゥーン3】') || t.includes('【Splatoon2 スプラトゥーン3】') || t.includes('【スプラトゥーン3・解説・コーチング】') || t.includes('【スプラトゥーン3】【解説】【コーチング】')) return 'clix';
+    if (/【神回】.*ww(?!w)/.test(t)) return 'kou';
+    return 'riora';
+  }
+
   async function init() {
     fetchTotalVotes();
     const res = await fetch('./videos2026.json');
-    allVideos = await res.json();
+    const raw = await res.json();
+    allVideos = raw.map(v => ({ ...v, detectedChannel: detectChannel(v) }));
     checkVotedState();
     renderVideos();
   }
@@ -283,12 +349,12 @@
   }
 
   function renderVideos() {
-    const keyword = document.getElementById('searchInput').value.toLowerCase();
+    const ch = document.getElementById('channelSelect').value;
     const sortBy = document.getElementById('sortSelect').value;
     const saved = JSON.parse(localStorage.getItem('riora_voted_2026') || 'null');
     const locked = saved && !isEditing;
 
-    let list = allVideos.filter(v => v.title.toLowerCase().includes(keyword));
+    let list = ch === 'all' ? [...allVideos] : allVideos.filter(v => v.detectedChannel === ch);
     if (sortBy === 'views') list.sort((a, b) => b.views - a.views);
     if (sortBy === 'newest') list.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
     if (sortBy === 'oldest') list.sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
@@ -321,10 +387,23 @@
     });
   }
 
+  // 前の動画を停止してサムネに戻してから新しい動画を再生
   window.playPreview = function(videoId) {
+    if (playingVideoId && playingVideoId !== videoId) {
+      const prevBox = document.getElementById('media-' + playingVideoId);
+      if (prevBox) {
+        prevBox.innerHTML = `
+          <img src="https://img.youtube.com/vi/${playingVideoId}/mqdefault.jpg" alt="" loading="lazy">
+          <div class="play-overlay" onclick="playPreview('${playingVideoId}')">
+            <span>▶ ここで見る</span>
+          </div>
+        `;
+      }
+    }
     const box = document.getElementById('media-' + videoId);
     if (!box) return;
-    box.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    playingVideoId = videoId;
+    box.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
   };
 
   window.selectVideo = function(videoId) {
@@ -332,8 +411,21 @@
     const video = allVideos.find(v => v.id === videoId);
     document.getElementById('selectedLabel').textContent = '選択中：' + (video ? video.title : '');
     document.getElementById('voteBar').style.display = 'block';
+    document.body.classList.add('has-vote-bar');
     renderVideos();
   };
+
+  function pickRandomVideo() {
+    const ch = document.getElementById('channelSelect').value;
+    const pool = ch === 'all' ? allVideos : allVideos.filter(v => v.detectedChannel === ch);
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const el = document.getElementById('card-' + pick.id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      playPreview(pick.id);
+    }
+  }
 
   document.getElementById('submitBtn').addEventListener('click', async () => {
     if (!selectedVideoId) return;
@@ -353,6 +445,7 @@
       isEditing = false;
       selectedVideoId = null;
       document.getElementById('voteBar').style.display = 'none';
+      document.body.classList.remove('has-vote-bar');
       checkVotedState();
       renderVideos();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -375,17 +468,13 @@
     renderVideos();
   });
 
-  document.getElementById('randomBtn').addEventListener('click', () => {
-    if (!allVideos.length) return;
-    const pick = allVideos[Math.floor(Math.random() * allVideos.length)];
-    const el = document.getElementById('card-' + pick.id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      playPreview(pick.id);
-    }
+  document.getElementById('randomBtn').addEventListener('click', pickRandomVideo);
+  document.getElementById('floatingRerollBtn').addEventListener('click', pickRandomVideo);
+  document.getElementById('scrollTopBtn').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  document.getElementById('searchInput').addEventListener('input', renderVideos);
+  document.getElementById('channelSelect').addEventListener('change', renderVideos);
   document.getElementById('sortSelect').addEventListener('change', renderVideos);
 
   function escapeHtml(str) {
