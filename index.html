@@ -465,45 +465,15 @@
 </div>
 
 <script>
-  const DUMMY_VIDEOS = [
-    {
-      id: '3HedjHpAEn8',
-      title: '【神回】初心者のスプラ実況者の中身が上位勢ドッキリ仕掛けた結果ww【スプラトゥーン3】',
-      views: 542285,
-      publishedAt: '2026-03-07',
-      channel: 'kiruha'
-    },
-    {
-      id: 'dOyK6pwqmxQ',
-      title: '【利敵人狼】もう誰も信用できない。【スプラトゥーン3 splatoon3】【Vtuber】',
-      views: 420814,
-      publishedAt: '2026-06-07',
-      channel: 'riora'
-    },
-    {
-      id: 'YTxGyqsBsDQ',
-      title: '【神回】リオラ軍団で男格付けしたらとんでもない結果になったｗｗｗｗｗ',
-      views: 287626,
-      publishedAt: '2026-03-21',
-      channel: 'kou'
-    },
-    {
-      id: 'AGrmdDXlQxM',
-      title: '【神回】スプラ初心者でもガチ猛者味方にいたら勝てる説【スプラトゥーン3/スプラ3】',
-      views: 490064,
-      publishedAt: '2026-04-02',
-      channel: 'miruton'
-    }
-  ];
-
   let dummyTotalVotes = 128;
 
-  async function fetchDummyInitialData() {
-    await new Promise(resolve => setTimeout(resolve, 120));
-    return {
-      videos: DUMMY_VIDEOS.map(v => ({ ...v })),
-      totalVotes: dummyTotalVotes
-    };
+  async function fetchVideosFromJson() {
+    const res = await fetch('./videos2026.json', { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error('videos2026.json の読み込みに失敗しました');
+    }
+    const videos = await res.json();
+    return Array.isArray(videos) ? videos : [];
   }
 
   async function submitDummyVote(votePayload) {
@@ -591,9 +561,14 @@
   async function init() {
     document.getElementById('totalVotes').textContent = '読み込み中...';
     syncMbtiSelectColor();
-    const initial = await fetchDummyInitialData();
-    allVideos = initial.videos.map(v => ({ ...v, detectedChannel: v.channel || 'other' }));
-    document.getElementById('totalVotes').textContent = initial.totalVotes + ' 票';
+    try {
+      const videos = await fetchVideosFromJson();
+      allVideos = videos.map(v => ({ ...v, detectedChannel: v.channel || 'other' }));
+      document.getElementById('totalVotes').textContent = dummyTotalVotes + ' 票';
+    } catch (e) {
+      document.getElementById('totalVotes').textContent = '取得エラー';
+      alert(e.message);
+    }
     checkVotedState();
     renderVideos();
   }
