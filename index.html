@@ -15,6 +15,11 @@
 </script>
 
   <title>2026年 リオラ軍団ベスト動画総選挙</title>
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://lico-mbti.github.io/liora-corps-best-2026/ogp.jpg">
+  <meta property="og:image" content="https://lico-mbti.github.io/liora-corps-best-2026/ogp.jpg">
+
   <style>
     :root {
       --bg: #121417;
@@ -642,7 +647,7 @@
     const ch = document.getElementById('channelSelect').value;
     const sortBy = document.getElementById('sortSelect').value;
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    
+
     let list = ch === 'all' ? [...allVideos] : allVideos.filter(v => v.detectedChannel === ch);
     if (sortBy === 'views') list.sort((a, b) => b.views - a.views);
     if (sortBy === 'newest') list.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
