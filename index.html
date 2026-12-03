@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2026年 リオラ軍団ベスト動画総選挙</title>
+  <title>2026年 リオラ軍団ベスト動画総選挙（ダミー確認用）</title>
   <style>
     :root {
       --bg: #121417;
@@ -12,11 +12,19 @@
       --sub: #adb5bd;
       --accent: #ff4757;
       --border: #2f3542;
+      --x-bg: #0f1419;
+      --x-border: #3a444d;
+
+      /* 本家4グループカラー */
+      --purple: #b197fc;
+      --green: #69db7c;
+      --blue: #74c0fc;
+      --yellow: #ffd43b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 0 0 130px;
+      padding: 0 0 210px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -39,12 +47,12 @@
       font-size: 0.9rem;
     }
     .header-lead {
-  margin: 12px auto 0;
-  max-width: 780px;
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--text);
-}
+      margin: 12px auto 0;
+      max-width: 780px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
     .header-meta {
       margin: 6px auto 0;
       font-size: 0.74rem;
@@ -72,20 +80,69 @@
     .voted-banner {
       max-width: 960px;
       margin: 14px auto;
-      padding: 14px 16px;
+      padding: 16px;
       background: #1b2a24;
       border: 1px solid #2ed573;
       border-radius: 10px;
       display: none;
     }
-    .voted-banner button {
-      margin-top: 8px;
-      padding: 7px 14px;
+    .voted-actions {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .share-x-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      background: var(--x-bg);
+      color: #fff;
+      border: 1px solid var(--x-border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .share-x-btn:hover { background: #1d2630; }
+    .revote-btn {
+      padding: 8px 14px;
       background: #2ed573;
       color: #111;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       font-weight: bold;
+      cursor: pointer;
+    }
+    .shared-pickup-banner {
+      max-width: 960px;
+      margin: 0 auto 14px;
+      padding: 0 16px;
+      display: none;
+    }
+    .shared-pickup-box {
+      background: rgba(255, 71, 87, 0.12);
+      border: 1px solid rgba(255, 71, 87, 0.55);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: #ffc9c9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .shared-clear-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
       cursor: pointer;
     }
     .grid {
@@ -104,7 +161,19 @@
       display: flex;
       flex-direction: column;
     }
+    .card.shared-target {
+      border-color: #ffa502;
+      box-shadow: 0 0 0 1px rgba(255, 165, 2, 0.35);
+    }
     .card.selected { border-color: var(--accent); }
+    .shared-tag {
+      background: #ffa502;
+      color: #111;
+      font-size: 0.74rem;
+      font-weight: bold;
+      padding: 4px 10px;
+      text-align: center;
+    }
     .media-box {
       position: relative;
       width: 100%;
@@ -167,7 +236,6 @@
       background: var(--accent);
       color: #fff;
     }
-    /* 右下トップへ戻るボタン（スクロール時のみ表示） */
     .scroll-top-btn {
       position: fixed;
       right: 16px;
@@ -197,7 +265,7 @@
       transform: translateY(0);
     }
     body.has-vote-bar .scroll-top-btn {
-      bottom: 125px;
+      bottom: 205px;
     }
     .vote-bar {
       position: fixed;
@@ -214,26 +282,75 @@
       max-width: 960px;
       margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
+      flex-direction: column;
+      gap: 8px;
     }
     .selected-label {
-      flex: 1 1 100%;
       font-size: 0.85rem;
       color: #ff8787;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .vote-bar input {
-      flex: 1 1 200px;
-      padding: 10px;
+    .vote-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .vote-form-row.reason-row input {
+      flex: 1 1 100%;
+    }
+    .vote-form-row.meta-row {
+      align-items: flex-start;
+    }
+    .mbti-field {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mbti-field select {
+      width: 100%;
+      font-weight: bold;
+    }
+    .vote-bar select, .vote-bar input {
+      padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
+      font-size: 0.9rem;
     }
+    .mbti-note {
+      margin: 0;
+      padding-left: 2px;
+      font-size: 0.7rem;
+      line-height: 1.3;
+      color: var(--sub);
+    }
+
+    /* MBTI 4グループ文字カラー */
+    .mbti-group-analyst { color: var(--purple) !important; }
+    .mbti-group-diplomat { color: var(--green) !important; }
+    .mbti-group-sentinel { color: var(--blue) !important; }
+    .mbti-group-explorer { color: var(--yellow) !important; }
+
+    .mbti-select.type-analyst { color: var(--purple); border-color: rgba(177, 151, 252, 0.55); }
+    .mbti-select.type-diplomat { color: var(--green); border-color: rgba(105, 219, 124, 0.55); }
+    .mbti-select.type-sentinel { color: var(--blue); border-color: rgba(116, 192, 252, 0.55); }
+    .mbti-select.type-explorer { color: var(--yellow); border-color: rgba(255, 212, 59, 0.55); }
+
+    .mbti-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid currentColor;
+    }
+
     .submit-btn {
       padding: 10px 20px;
       background: var(--accent);
@@ -263,8 +380,13 @@
 
 <div class="voted-banner" id="votedBanner">
   <div><strong>投票ありがとうございます！</strong></div>
-  <div id="votedSummary" style="margin-top:6px; font-size:0.9rem;"></div>
-  <button type="button" id="revoteBtn">投票をやり直す</button>
+  <div id="votedSummary" style="margin-top:6px; font-size:0.9rem; line-height:1.5;"></div>
+  <div class="voted-actions">
+    <a class="share-x-btn" id="shareXLink" href="#" target="_blank" rel="noopener noreferrer">
+      𝕏 で投票した動画をシェアする
+    </a>
+    <button type="button" class="revote-btn" id="revoteBtn">投票をやり直す</button>
+  </div>
 </div>
 
 <div class="controls">
@@ -287,6 +409,13 @@
   <button type="button" id="randomBtn">🎲 迷ったら1本ランダム再生</button>
 </div>
 
+<div class="shared-pickup-banner" id="sharedPickupBanner">
+  <div class="shared-pickup-box">
+    <span>📌 シェアされた動画が先頭に表示されています（そのまま視聴・投票できます）</span>
+    <button type="button" class="shared-clear-btn" id="clearSharedBtn">通常並びに戻す</button>
+  </div>
+</div>
+
 <div class="grid" id="videoGrid"></div>
 
 <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="ページ上部へ戻る">▲</button>
@@ -294,63 +423,200 @@
 <div class="vote-bar" id="voteBar">
   <div class="vote-bar-inner">
     <div class="selected-label" id="selectedLabel">選択中：なし</div>
-    <input type="text" id="commentInput" placeholder="推し理由・好きなシーン（任意）" maxlength="200">
-    <button type="button" class="submit-btn" id="submitBtn">この動画に投票する</button>
-  </div>
+
+    <div class="vote-form-row reason-row">
+      <input type="text" id="commentInput" placeholder="推し理由・好きなシーン（任意）" maxlength="200">
+    </div>
+
+    <div class="vote-form-row meta-row">
+      <div class="mbti-field">
+        <select id="mbtiSelect" class="mbti-select" aria-label="あなたのMBTI（任意）">
+          <option value="">MBTI（任意）：未選択 / わからない</option>
+
+          <!-- 分析家（紫系） -->
+          <option value="INTJ" class="mbti-group-analyst">INTJ（建築家）</option>
+          <option value="INTP" class="mbti-group-analyst">INTP（論理学者）</option>
+          <option value="ENTJ" class="mbti-group-analyst">ENTJ（指揮官）</option>
+          <option value="ENTP" class="mbti-group-analyst">ENTP（討論者）</option>
+
+          <!-- 外交官（緑系） -->
+          <option value="INFJ" class="mbti-group-diplomat">INFJ（提唱者）</option>
+          <option value="INFP" class="mbti-group-diplomat">INFP（仲介者）</option>
+          <option value="ENFJ" class="mbti-group-diplomat">ENFJ（主人公）</option>
+          <option value="ENFP" class="mbti-group-diplomat">ENFP（広報運動家）</option>
+
+          <!-- 番人（青系） -->
+          <option value="ISTJ" class="mbti-group-sentinel">ISTJ（管理者）</option>
+          <option value="ISFJ" class="mbti-group-sentinel">ISFJ（擁護者）</option>
+          <option value="ESTJ" class="mbti-group-sentinel">ESTJ（幹部）</option>
+          <option value="ESFJ" class="mbti-group-sentinel">ESFJ（領事）</option>
+
+          <!-- 探検家（黄系） -->
+          <option value="ISTP" class="mbti-group-explorer">ISTP（巨匠）</option>
+          <option value="ISFP" class="mbti-group-explorer">ISFP（冒険者）</option>
+          <option value="ESTP" class="mbti-group-explorer">ESTP（起業家）</option>
+          <option value="ESFP" class="mbti-group-explorer">ESFP（エンターテイナー）</option>
+        </select>
+        <p class="mbti-note">※MBTIは個人分析用です（投票には無関係・任意）</p>
+      </div>
+
+      <button type="button" class="submit-btn" id="submitBtn">この動画に投票する</button>
+    </div>
 </div>
 
 <script>
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbythZGTUZVBAYyStnJYgjrRHhqB490ObGZXwO89uayGWP68yPDIXCD7t0_k-9-H-I7J/exec';
-  
+  const DUMMY_VIDEOS = [
+    {
+      id: '3HedjHpAEn8',
+      title: '【神回】初心者のスプラ実況者の中身が上位勢ドッキリ仕掛けた結果ww【スプラトゥーン3】',
+      views: 542285,
+      publishedAt: '2026-03-07',
+      channel: 'kiruha'
+    },
+    {
+      id: 'dOyK6pwqmxQ',
+      title: '【利敵人狼】もう誰も信用できない。【スプラトゥーン3 splatoon3】【Vtuber】',
+      views: 420814,
+      publishedAt: '2026-06-07',
+      channel: 'riora'
+    },
+    {
+      id: 'YTxGyqsBsDQ',
+      title: '【神回】リオラ軍団で男格付けしたらとんでもない結果になったｗｗｗｗｗ',
+      views: 287626,
+      publishedAt: '2026-03-21',
+      channel: 'kou'
+    },
+    {
+      id: 'AGrmdDXlQxM',
+      title: '【神回】スプラ初心者でもガチ猛者味方にいたら勝てる説【スプラトゥーン3/スプラ3】',
+      views: 490064,
+      publishedAt: '2026-04-02',
+      channel: 'miruton'
+    }
+  ];
+
+  let dummyTotalVotes = 128;
+
+  async function fetchDummyInitialData() {
+    await new Promise(resolve => setTimeout(resolve, 120));
+    return {
+      videos: DUMMY_VIDEOS.map(v => ({ ...v })),
+      totalVotes: dummyTotalVotes
+    };
+  }
+
+  async function submitDummyVote(votePayload) {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const prevSaved = JSON.parse(localStorage.getItem('riora_voted_dummy_2026') || 'null');
+    if (!prevSaved) {
+      dummyTotalVotes += 1;
+    }
+    return {
+      ok: true,
+      totalVotes: dummyTotalVotes,
+      saved: votePayload
+    };
+  }
+
+  const MBTI_GROUP_MAP = {
+    INTJ: 'analyst', INTP: 'analyst', ENTJ: 'analyst', ENTP: 'analyst',
+    INFJ: 'diplomat', INFP: 'diplomat', ENFJ: 'diplomat', ENFP: 'diplomat',
+    ISTJ: 'sentinel', ISFJ: 'sentinel', ESTJ: 'sentinel', ESFJ: 'sentinel',
+    ISTP: 'explorer', ISFP: 'explorer', ESTP: 'explorer', ESFP: 'explorer'
+  };
+
+  function getMbtiGroup(mbti) {
+    return MBTI_GROUP_MAP[mbti] || '';
+  }
+
+  function syncMbtiSelectColor() {
+    const select = document.getElementById('mbtiSelect');
+    const group = getMbtiGroup(select.value);
+    select.classList.remove('type-analyst', 'type-diplomat', 'type-sentinel', 'type-explorer');
+    if (group) {
+      select.classList.add('type-' + group);
+    }
+  }
+
+  function renderMbtiBadge(mbti) {
+    if (!mbti) {
+      return '<span class="mbti-pill" style="color: var(--sub);">MBTI：未選択</span>';
+    }
+    const group = getMbtiGroup(mbti);
+    const colorMap = {
+      analyst: 'var(--purple)',
+      diplomat: 'var(--green)',
+      sentinel: 'var(--blue)',
+      explorer: 'var(--yellow)'
+    };
+    const color = colorMap[group] || 'var(--text)';
+    return `<span class="mbti-pill" style="color: ${color};">${escapeHtml(mbti)}</span>`;
+  }
+
+  const STORAGE_KEY = 'riora_voted_dummy_2026';
+
   let allVideos = [];
   let selectedVideoId = null;
   let playingVideoId = null;
   let isEditing = false;
+  let sharedVideoId = new URLSearchParams(window.location.search).get('v') || '';
 
-  let voterId = localStorage.getItem('riora_voter_id_2026');
+  let voterId = localStorage.getItem('riora_voter_id_dummy_2026');
   if (!voterId) {
-    voterId = 'v_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
-    localStorage.setItem('riora_voter_id_2026', voterId);
+    voterId = 'v_dummy_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+    localStorage.setItem('riora_voter_id_dummy_2026', voterId);
   }
 
-  function detectChannel(video) {
-    if (video.channel) return video.channel;
-    const t = video.title;
-    if (t.includes('【スプラトゥーン３】')) return 'gurigen';
-    if (t.includes('【スプラトゥーン3/スプラ3】') || t.includes('【スプラトゥーン3/スプラ３】') || t.includes('【スプラトゥーン3/Splatoon3】') || t.includes('【スプラトゥーン3/splatoon3】')) return 'miruton';
-    if (t.includes('【スプラトゥーン3 splatoon3】')) return 'kiruha';
-    if (t.includes('【Splatoon3 スプラトゥーン3】') || t.includes('【Splatoon2 スプラトゥーン3】') || t.includes('【スプラトゥーン3・解説・コーチング】') || t.includes('【スプラトゥーン3】【解説】【コーチング】')) return 'clix';
-    if (/【神回】.*ww(?!w)/.test(t)) return 'kou';
-    return 'riora';
+  function buildSharePageUrl(videoId) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', videoId);
+    return url.toString();
+  }
+
+  function buildShareIntentUrl(video) {
+    const sharePageUrl = buildSharePageUrl(video.id);
+    const tweetText = [
+      '【リオラ軍団人気動画投票2026】',
+      `『${video.title}』に投票しました！`,
+      '',
+      '▼動画を見る・投票はこちら',
+      sharePageUrl,
+      '#リオラ軍団 #リオラ軍団動画人気投票2026'
+    ].join('\n');
+
+    return `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
   }
 
   async function init() {
-    fetchTotalVotes();
-    const res = await fetch('./videos2026.json');
-    const raw = await res.json();
-    allVideos = raw.map(v => ({ ...v, detectedChannel: detectChannel(v) }));
+    document.getElementById('totalVotes').textContent = '読み込み中...';
+    syncMbtiSelectColor();
+    const initial = await fetchDummyInitialData();
+    allVideos = initial.videos.map(v => ({ ...v, detectedChannel: v.channel || 'other' }));
+    document.getElementById('totalVotes').textContent = initial.totalVotes + ' 票';
     checkVotedState();
     renderVideos();
   }
 
-  async function fetchTotalVotes() {
-    try {
-      const res = await fetch(GAS_URL);
-      const data = await res.json();
-      document.getElementById('totalVotes').textContent = data.totalVotes + ' 票';
-    } catch (e) {
-      document.getElementById('totalVotes').textContent = '集計中';
-    }
-  }
-
   function checkVotedState() {
-    const saved = JSON.parse(localStorage.getItem('riora_voted_2026') || 'null');
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     const banner = document.getElementById('votedBanner');
     if (saved && !isEditing) {
-      const v = allVideos.find(item => item.id === saved.videoId);
-      const title = v ? v.title : saved.videoId;
-      document.getElementById('votedSummary').textContent =
-        `あなたの投票：「${title}」` + (saved.comment ? `（理由：${saved.comment}）` : '');
+      const v = allVideos.find(item => item.id === saved.videoId) || {
+        id: saved.videoId,
+        title: saved.videoTitle || saved.videoId
+      };
+
+      const lines = [
+        `あなたの投票：「${escapeHtml(v.title)}」`,
+        `あなたのMBTI：${renderMbtiBadge(saved.mbti)}`
+      ];
+      if (saved.comment) {
+        lines.push(`推し理由：${escapeHtml(saved.comment)}`);
+      }
+
+      document.getElementById('votedSummary').innerHTML = lines.join('<br>');
+      document.getElementById('shareXLink').href = buildShareIntentUrl(v);
       banner.style.display = 'block';
     } else {
       banner.style.display = 'none';
@@ -360,24 +626,39 @@
   function renderVideos() {
     const ch = document.getElementById('channelSelect').value;
     const sortBy = document.getElementById('sortSelect').value;
-    const saved = JSON.parse(localStorage.getItem('riora_voted_2026') || 'null');
-    const locked = saved && !isEditing;
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    const locked = Boolean(saved && !isEditing);
 
     let list = ch === 'all' ? [...allVideos] : allVideos.filter(v => v.detectedChannel === ch);
     if (sortBy === 'views') list.sort((a, b) => b.views - a.views);
     if (sortBy === 'newest') list.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
     if (sortBy === 'oldest') list.sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
 
+    const pickupBanner = document.getElementById('sharedPickupBanner');
+    if (sharedVideoId) {
+      const sharedTarget = allVideos.find(v => v.id === sharedVideoId);
+      if (sharedTarget) {
+        list = [sharedTarget, ...list.filter(v => v.id !== sharedVideoId)];
+        pickupBanner.style.display = 'block';
+      } else {
+        pickupBanner.style.display = 'none';
+      }
+    } else {
+      pickupBanner.style.display = 'none';
+    }
+
     const grid = document.getElementById('videoGrid');
     grid.innerHTML = '';
 
     list.forEach(video => {
       const isSelected = video.id === selectedVideoId;
+      const isSharedTarget = Boolean(sharedVideoId && video.id === sharedVideoId);
       const card = document.createElement('div');
-      card.className = 'card' + (isSelected ? ' selected' : '');
+      card.className = 'card' + (isSharedTarget ? ' shared-target' : '') + (isSelected ? ' selected' : '');
       card.id = 'card-' + video.id;
 
       card.innerHTML = `
+        ${isSharedTarget ? '<div class="shared-tag">★ シェアされた推し動画</div>' : ''}
         <div class="media-box" id="media-${video.id}">
           <img src="https://img.youtube.com/vi/${video.id}/mqdefault.jpg" alt="" loading="lazy">
           <div class="play-overlay" onclick="playPreview('${video.id}')">
@@ -435,21 +716,39 @@
     }
   }
 
+  document.getElementById('clearSharedBtn').addEventListener('click', () => {
+    sharedVideoId = '';
+    const url = new URL(window.location.href);
+    url.searchParams.delete('v');
+    window.history.replaceState({}, '', url.toString());
+    renderVideos();
+  });
+
+  document.getElementById('mbtiSelect').addEventListener('change', syncMbtiSelectColor);
+
   document.getElementById('submitBtn').addEventListener('click', async () => {
     if (!selectedVideoId) return;
     const btn = document.getElementById('submitBtn');
     const comment = document.getElementById('commentInput').value.trim();
+    const mbti = document.getElementById('mbtiSelect').value;
+    const targetVideo = allVideos.find(v => v.id === selectedVideoId);
+
+    const payload = {
+      voterId,
+      videoId: selectedVideoId,
+      videoTitle: targetVideo ? targetVideo.title : selectedVideoId,
+      mbti,
+      comment,
+      updatedAt: new Date().toISOString()
+    };
+
     btn.disabled = true;
     btn.textContent = '送信中...';
 
     try {
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        body: JSON.stringify({ voterId, videoId: selectedVideoId, comment })
-      });
-      const data = await res.json();
-      localStorage.setItem('riora_voted_2026', JSON.stringify({ videoId: selectedVideoId, comment }));
-      document.getElementById('totalVotes').textContent = data.totalVotes + ' 票';
+      const result = await submitDummyVote(payload);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      document.getElementById('totalVotes').textContent = result.totalVotes + ' 票';
       isEditing = false;
       selectedVideoId = null;
       document.getElementById('voteBar').style.display = 'none';
@@ -458,7 +757,7 @@
       renderVideos();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
-      alert('送信に失敗しました。もう一度お試しください。');
+      alert('ダミー送信処理でエラーが発生しました。');
     } finally {
       btn.disabled = false;
       btn.textContent = 'この動画に投票する';
@@ -467,9 +766,11 @@
 
   document.getElementById('revoteBtn').addEventListener('click', () => {
     isEditing = true;
-    const saved = JSON.parse(localStorage.getItem('riora_voted_2026') || 'null');
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved) {
       document.getElementById('commentInput').value = saved.comment || '';
+      document.getElementById('mbtiSelect').value = saved.mbti || '';
+      syncMbtiSelectColor();
       selectVideo(saved.videoId);
     }
     checkVotedState();
