@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  
+
   <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5QYB39X411"></script>
 <script>
@@ -247,6 +247,11 @@
       background: var(--accent);
       color: #fff;
     }
+    .card.current-voted .select-btn {
+      background: #1b2a24;
+      border: 1px solid #2ed573;
+      color: #2ed573;
+    }
     .scroll-top-btn {
       position: fixed;
       right: 16px;
@@ -396,7 +401,7 @@
     <a class="share-x-btn" id="shareXLink" href="#" target="_blank" rel="noopener noreferrer">
       𝕏 で投票した動画をシェアする
     </a>
-    <button type="button" class="revote-btn" id="revoteBtn">投票をやり直す</button>
+    <button type="button" class="revote-btn" id="revoteBtn">コメントを編集 / やり直す</button>
   </div>
 </div>
 
@@ -565,6 +570,11 @@
     localStorage.setItem('riora_voter_id_dummy_2026', voterId);
   }
 
+  function getDefaultSubmitLabel() {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    return saved ? 'この動画に変更する' : 'この動画に投票する';
+  }
+
   function buildSharePageUrl(videoId) {
     const url = new URL(window.location.href);
     url.searchParams.set('v', videoId);
@@ -632,8 +642,7 @@
     const ch = document.getElementById('channelSelect').value;
     const sortBy = document.getElementById('sortSelect').value;
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    const locked = Boolean(saved && !isEditing);
-
+    
     let list = ch === 'all' ? [...allVideos] : allVideos.filter(v => v.detectedChannel === ch);
     if (sortBy === 'views') list.sort((a, b) => b.views - a.views);
     if (sortBy === 'newest') list.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
@@ -657,10 +666,23 @@
 
     list.forEach(video => {
       const isSelected = video.id === selectedVideoId;
+      const isCurrentVoted = Boolean(saved && saved.videoId === video.id && !isSelected);
       const isSharedTarget = Boolean(sharedVideoId && video.id === sharedVideoId);
       const card = document.createElement('div');
-      card.className = 'card' + (isSharedTarget ? ' shared-target' : '') + (isSelected ? ' selected' : '');
+      card.className = 'card'
+        + (isSharedTarget ? ' shared-target' : '')
+        + (isSelected ? ' selected' : '')
+        + (isCurrentVoted ? ' current-voted' : '');
       card.id = 'card-' + video.id;
+
+      let btnLabel = 'この動画を選ぶ';
+      if (isSelected) {
+        btnLabel = '★ 選択中';
+      } else if (isCurrentVoted) {
+        btnLabel = '★ 現在の投票先';
+      } else if (saved) {
+        btnLabel = 'この動画に変更する';
+      }
 
       card.innerHTML = `
         ${isSharedTarget ? '<div class="shared-tag">★ シェアされた推し動画</div>' : ''}
@@ -673,8 +695,8 @@
         <div class="card-body">
           <div class="card-title">${escapeHtml(video.title)}</div>
           <div class="card-meta">公開日: ${video.publishedAt} / 再生数: ${video.views.toLocaleString()}回</div>
-          <button type="button" class="select-btn" ${locked ? 'disabled' : ''} onclick="selectVideo('${video.id}')">
-            ${isSelected ? '★ 選択中' : (locked ? '投票済み' : 'この動画を選ぶ')}
+          <button type="button" class="select-btn" onclick="selectVideo('${video.id}')">
+            ${btnLabel}
           </button>
         </div>
       `;
@@ -701,9 +723,19 @@
   };
 
   window.selectVideo = function(videoId) {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && !isEditing) {
+      isEditing = true;
+      document.getElementById('commentInput').value = saved.comment || '';
+      document.getElementById('mbtiSelect').value = saved.mbti || '';
+      syncMbtiSelectColor();
+      checkVotedState();
+    }
+
     selectedVideoId = videoId;
     const video = allVideos.find(v => v.id === videoId);
     document.getElementById('selectedLabel').textContent = '選択中：' + (video ? video.title : '');
+    document.getElementById('submitBtn').textContent = getDefaultSubmitLabel();
     document.getElementById('voteBar').style.display = 'block';
     document.body.classList.add('has-vote-bar');
     renderVideos();
@@ -765,7 +797,7 @@
       alert('送信エラー：' + e.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'この動画に投票する';
+      btn.textContent = getDefaultSubmitLabel();
     }
   });
 
