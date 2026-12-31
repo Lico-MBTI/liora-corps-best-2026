@@ -382,11 +382,43 @@
       cursor: pointer;
     }
     .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  
+    /* 追加：投票終了時の制御（要素は消さない） */
+body.is-voting-closed #revoteBtn {
+  display: none;
+}
+body.is-voting-closed .select-btn,
+body.is-voting-closed #submitBtn {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+body.is-voting-closed #voteBar {
+  display: none !important;
+}
+.closed-notice {
+  max-width: 960px;
+  margin: 14px auto;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #ff8787;
+  background: rgba(255, 71, 87, 0.12);
+  color: #ffc9c9;
+  font-size: 0.9rem;
+  font-weight: bold;
+  display: none;
+}
+body.is-voting-closed .closed-notice {
+  display: block;
+}
   </style>
 </head>
 <body>
 
 <header>
+  <div class="closed-notice" id="closedNotice">
+  2026年12月31日 24:00をもって投票受付は終了しました。<br>たくさんの投票ありがとうございました！
+</div>
   <h1>2026年 リオラ軍団ベスト動画総選挙</h1>
   <div class="counter-badge">現在の総投票数：<span id="totalVotes">読み込み中...</span></div>
   <p class="header-lead">
@@ -563,6 +595,14 @@
 
   const STORAGE_KEY = 'riora_voted_dummy_2026';
 
+  const VOTING_DEADLINE_MS = Date.parse('2027-01-01T00:00:00+09:00');
+const FORCE_CLOSED = null; // null = 自動判定 / true = 強制終了 / false = 強制開催
+
+function isVotingClosed() {
+  if (FORCE_CLOSED !== null) return FORCE_CLOSED;
+  return Date.now() >= VOTING_DEADLINE_MS;
+}
+
   let allVideos = [];
   let selectedVideoId = null;
   let playingVideoId = null;
@@ -616,7 +656,23 @@
     }
     checkVotedState();
     renderVideos();
+    applyVotingClosedState();
   }
+
+  function applyVotingClosedState() {
+  const closed = isVotingClosed();
+  document.body.classList.toggle('is-voting-closed', closed);
+  if (!closed) return;
+
+  selectedVideoId = null;
+  isEditing = false;
+  document.getElementById('voteBar').style.display = 'none';
+  document.body.classList.remove('has-vote-bar');
+
+  const submitBtn = document.getElementById('submitBtn');
+  submitBtn.disabled = true;
+  submitBtn.textContent = '投票は終了しました';
+}
 
   function checkVotedState() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -644,6 +700,7 @@
   }
 
   function renderVideos() {
+    const closed = isVotingClosed();
     const ch = document.getElementById('channelSelect').value;
     const sortBy = document.getElementById('sortSelect').value;
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -701,8 +758,8 @@
           <div class="card-title">${escapeHtml(video.title)}</div>
           <div class="card-meta">公開日: ${video.publishedAt} / 再生数: ${video.views.toLocaleString()}回</div>
           <button type="button" class="select-btn" onclick="selectVideo('${video.id}')">
-            ${btnLabel}
-          </button>
+  ${closed ? '投票は終了しました' : btnLabel}
+</button>
         </div>
       `;
       grid.appendChild(card);
@@ -728,6 +785,7 @@
   };
 
   window.selectVideo = function(videoId) {
+    if (isVotingClosed()) return;
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved && !isEditing) {
       isEditing = true;
@@ -769,6 +827,7 @@
   document.getElementById('mbtiSelect').addEventListener('change', syncMbtiSelectColor);
 
   document.getElementById('submitBtn').addEventListener('click', async () => {
+    if (isVotingClosed()) return;
     if (!selectedVideoId) return;
     const btn = document.getElementById('submitBtn');
     const comment = document.getElementById('commentInput').value.trim();
